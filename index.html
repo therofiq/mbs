@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+
+  <title>E-Absensi Smart School</title>
+
+  <style>
+    :root {
+      --primary: #0f172a;
+      --primary-soft: #1e293b;
+      --accent: #2563eb;
+      --bg: #f3f4f6;
+      --text: #111827;
+      --muted: #6b7280;
+      --white: #ffffff;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app-shell {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+    }
+
+    .topbar {
+      height: 52px;
+      flex: 0 0 52px;
+      background: var(--primary);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #22c55e);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      flex: 0 0 auto;
+    }
+
+    .brand-text {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-subtitle {
+      font-size: 11px;
+      opacity: 0.78;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+
+    .btn {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: var(--primary-soft);
+      color: var(--white);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.15s ease;
+    }
+
+    .btn:hover {
+      filter: brightness(1.12);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    .frame-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      background: var(--white);
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: var(--white);
+    }
+
+    .loading {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      z-index: 5;
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+
+    .loading.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loading-card {
+      width: min(420px, calc(100vw - 32px));
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.12);
+      padding: 24px;
+      text-align: center;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 4px solid #e5e7eb;
+      border-top-color: var(--accent);
+      margin: 0 auto 14px;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-card h1 {
+      margin: 0 0 8px;
+      font-size: 20px;
+    }
+
+    .loading-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .notice {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 8;
+      background: #fff7ed;
+      color: #9a3412;
+      border: 1px solid #fed7aa;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.45;
+      display: none;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+    }
+
+    .notice strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .notice a {
+      color: #9a3412;
+      font-weight: 700;
+    }
+
+    @media (max-width: 720px) {
+      .topbar {
+        height: 56px;
+        flex-basis: 56px;
+        padding: 0 10px;
+      }
+
+      .brand-logo {
+        width: 30px;
+        height: 30px;
+      }
+
+      .brand-title {
+        font-size: 13px;
+      }
+
+      .brand-subtitle {
+        display: none;
+      }
+
+      .actions {
+        gap: 6px;
+      }
+
+      .btn {
+        padding: 8px 9px;
+        font-size: 11px;
+      }
+
+      .btn .hide-mobile {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">QR</div>
+        <div class="brand-text">
+          <div class="brand-title">E-Absensi Smart School</div>
+          <div class="brand-subtitle">Custom Domain Wrapper — Google Apps Script</div>
+        </div>
+      </div>
+
+      <nav class="actions" aria-label="Navigasi cepat">
+        <button class="btn" type="button" onclick="openApp()">
+          🏠 <span class="hide-mobile">Beranda</span>
+        </button>
+        <button class="btn btn-primary" type="button" onclick="openScanPage()">
+          📷 <span class="hide-mobile">Scan</span>
+        </button>
+        <button class="btn btn-success" type="button" onclick="openDirectScanner()">
+          ⚡ <span class="hide-mobile">Direct</span>
+        </button>
+      </nav>
+    </header>
+
+    <main class="frame-wrap">
+      <div id="loading" class="loading">
+        <div class="loading-card">
+          <div class="spinner"></div>
+          <h1>Membuka aplikasi...</h1>
+          <p>Aplikasi absensi sedang dimuat dari Google Apps Script.</p>
+        </div>
+      </div>
+
+      <iframe
+        id="appFrame"
+        title="E-Absensi Smart School"
+        src="about:blank"
+        allow="camera *; microphone *; fullscreen *; geolocation *; clipboard-read *; clipboard-write *"
+        allowfullscreen
+        referrerpolicy="no-referrer-when-downgrade">
+      </iframe>
+
+      <div id="notice" class="notice">
+        <strong>Aplikasi belum tampil?</strong>
+        Pastikan Apps Script mengizinkan iframe dengan
+        <code>setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL)</code>.
+        <br />
+        Link tujuan:
+        <a id="targetLink" href="#" target="_blank" rel="noopener noreferrer">buka di tab baru</a>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // ============================================================
+    // KONFIGURASI UTAMA
+    // ============================================================
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby5YHdvWyZ52SFuaYp_WwyC1bYKZ-DaE-fw0z0Jn8KAp3xtKdUNqUgfWqdi0eUu1vao/exec";
+
+    const appFrame = document.getElementById("appFrame");
+    const loading = document.getElementById("loading");
+    const notice = document.getElementById("notice");
+    const targetLink = document.getElementById("targetLink");
+
+    function buildTargetUrl(extraParams = {}) {
+      const targetUrl = new URL(APPS_SCRIPT_URL);
+      const currentParams = new URLSearchParams(window.location.search);
+
+      // Teruskan parameter dari custom domain ke Apps Script.
+      // Contoh: /?page=scan akan menjadi AppsScriptURL?page=scan
+      currentParams.forEach((value, key) => {
+        targetUrl.searchParams.set(key, value);
+      });
+
+      // Parameter dari tombol/menu akan menimpa parameter URL saat ini.
+      Object.entries(extraParams).forEach(([key, value]) => {
+        if (value === null || value === undefined || value === "") {
+          targetUrl.searchParams.delete(key);
+        } else {
+          targetUrl.searchParams.set(key, value);
+        }
+      });
+
+      return targetUrl.toString();
+    }
+
+    function setFrameUrl(url) {
+      loading.classList.remove("hidden");
+      notice.style.display = "none";
+      targetLink.href = url;
+      appFrame.src = url;
+
+      // Jika iframe diblokir atau lama terbuka, tampilkan petunjuk.
+      window.clearTimeout(window.__iframeNoticeTimer);
+      window.__iframeNoticeTimer = window.setTimeout(() => {
+        notice.style.display = "block";
+      }, 8000);
+    }
+
+    function openApp() {
+      setFrameUrl(buildTargetUrl({
+        page: null,
+        mode: null,
+        direct: null
+      }));
+      updateBrowserQuery("");
+    }
+
+    function openScanPage() {
+      setFrameUrl(buildTargetUrl({
+        page: "scan",
+        mode: null,
+        direct: null
+      }));
+      updateBrowserQuery("?page=scan");
+    }
+
+    function openDirectScanner() {
+      setFrameUrl(buildTargetUrl({
+        page: null,
+        mode: "scanner",
+        direct: "1"
+      }));
+      updateBrowserQuery("?mode=scanner&direct=1");
+    }
+
+    function updateBrowserQuery(queryString) {
+      const newUrl = window.location.pathname + queryString;
+      window.history.replaceState({}, "", newUrl);
+    }
+
+    appFrame.addEventListener("load", () => {
+      loading.classList.add("hidden");
+      window.clearTimeout(window.__iframeNoticeTimer);
+
+      // Tetap sembunyikan notice ketika iframe berhasil load.
+      // Jika konten Apps Script menolak iframe, browser biasanya tetap menampilkan halaman error.
+      window.setTimeout(() => {
+        notice.style.display = "none";
+      }, 600);
+    });
+
+    // Auto-load sesuai parameter yang dibuka dari custom domain.
+    // Contoh:
+    // https://domainanda.com/                 -> aplikasi utama
+    // https://domainanda.com/?page=scan       -> halaman scan
+    // https://domainanda.com/?mode=scanner&direct=1 -> direct scanner
+    setFrameUrl(buildTargetUrl());
+  </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"7939e04a4baf43c8b86a560f74aac60e","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"8d57f005eff546ba871311748ac6df7b","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"7939e04a4baf43c8b86a560f74aac60e","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"8d57f005eff546ba871311748ac6df7b","r":1,"server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
